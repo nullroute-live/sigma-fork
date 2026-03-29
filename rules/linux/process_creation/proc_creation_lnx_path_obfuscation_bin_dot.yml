@@ -1,0 +1,25 @@
+title: Linux Binary Execution via Dot-Notation Path Obfuscation
+id: 7b1e4f2a-9c3d-4e6b-a8d0-5f2c1e4b9a3d
+status: experimental
+description: Detects execution of Linux binaries using a dot-notation path obfuscation pattern (e.g. /bin/./uname) which is functionally equivalent to the direct path but evades detection rules performing simple string matching on command names. Observed in SSH scanning tools and post-exploitation frameworks.
+references:
+    - https://nullroute.live/research/go-tester-solana-scanner
+    - https://attack.mitre.org/techniques/T1036/003/
+author: NullRoute Research (nullroute.live)
+date: 2026-03-29
+tags:
+    - attack.defense-evasion
+    - attack.t1036
+    - attack.t1036.003
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        Image|contains: '/bin/./'
+    filter_main_legitimate:
+        Image|startswith: '/proc/'
+    condition: selection and not 1 of filter_main_*
+falsepositives:
+    - Unknown. The /bin/./ path pattern is uncommon in legitimate scripts but may appear in some shell wrappers or build systems.
+level: medium

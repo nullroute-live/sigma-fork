@@ -1,0 +1,28 @@
+title: MikroTik RouterOS Command Executed on Linux System
+id: 4d7a2e9c-1b5f-4a8d-c3e6-0f2b4d6a8e1c
+status: experimental
+description: Detects execution of MikroTik RouterOS-specific CLI commands on a Linux system. The command /ip is RouterOS syntax for network interface and cloud configuration. Its presence in Linux process audit logs indicates either a cross-platform attack script that targets both RouterOS and Linux without branching, or a misidentified target system. Observed in multi-platform SSH intrusion toolkits.
+references:
+    - https://nullroute.live/research/mikrotik-telegram-convergence
+    - https://malwaremily.medium.com/honeypot-logs-a-botnets-search-for-mikrotik-routers-48e69e110e52
+    - https://exylum.tech/blog/honeypot-24-02.html
+author: NullRoute Research (nullroute.live)
+date: 2026-03-29
+tags:
+    - attack.discovery
+    - attack.t1082
+    - attack.t1592.004
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        CommandLine|startswith: '/ip '
+        CommandLine|contains:
+            - 'cloud print'
+            - 'address print'
+            - 'route print'
+    condition: selection
+falsepositives:
+    - Unlikely. RouterOS CLI syntax starting with /ip is not valid on Linux and will fail immediately, but its appearance in audit logs confirms the command was issued.
+level: low

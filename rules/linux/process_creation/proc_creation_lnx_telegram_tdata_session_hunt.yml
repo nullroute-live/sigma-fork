@@ -1,0 +1,28 @@
+title: Telegram Desktop Session File Enumeration via Locate
+id: a3f8c2d1-7e4b-4a19-9c5d-2b6e8f0a3d7c
+status: experimental
+description: Detects the use of the locate command to search for the Telegram Desktop session blob file D877F783D5D3EF8Cs, indicating an attempt to steal Telegram account sessions from Linux systems.
+references:
+    - https://nullroute.live/research/mikrotik-telegram-convergence
+    - https://github.com/telegramdesktop/tdesktop
+    - https://www.picussecurity.com/resource/blog/pupkinstealer-net-infostealer-using-telegram-for-data-theft
+author: NullRoute Research (nullroute.live)
+date: 2026-03-29
+tags:
+    - attack.collection
+    - attack.t1539
+    - attack.t1552.001
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection:
+        Image|endswith:
+            - '/locate'
+            - '/mlocate'
+            - '/plocate'
+        CommandLine|contains: 'D877F783D5D3EF8C'
+    condition: selection
+falsepositives:
+    - Unlikely. The string D877F783D5D3EF8C is the internal name of a Telegram Desktop session blob and has no legitimate administrative use as a locate search term.
+level: high

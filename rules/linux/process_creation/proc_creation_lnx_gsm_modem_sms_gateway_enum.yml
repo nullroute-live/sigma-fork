@@ -1,0 +1,38 @@
+title: GSM Modem and SMS Gateway Infrastructure Enumeration
+id: 2c5e8a1d-4f7b-4c9e-b3a6-8d0f1e2c4a5b
+status: experimental
+description: Detects enumeration of GSM modem and SMS gateway device paths on Linux systems. This pattern is observed in SSH intrusion scripts hunting for SMS gateway infrastructure to intercept OTP/2FA messages or conduct SMS fraud. The combination of ttyGSM device paths with SMS daemon configuration files indicates targeted discovery.
+references:
+    - https://nullroute.live/research/mikrotik-telegram-convergence
+    - https://malwaremily.medium.com/honeypot-logs-a-botnets-search-for-mikrotik-routers-48e69e110e52
+author: NullRoute Research (nullroute.live)
+date: 2026-03-29
+tags:
+    - attack.discovery
+    - attack.t1120
+    - attack.t1082
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    selection_cmd:
+        Image|endswith:
+            - '/ls'
+            - '/find'
+            - '/stat'
+    selection_gsm_paths:
+        CommandLine|contains:
+            - 'ttyGSM'
+            - 'qmuxd'
+            - 'simman'
+    selection_sms_paths:
+        CommandLine|contains:
+            - 'smsd.log'
+            - 'smsd.conf'
+            - '/var/spool/sms'
+            - 'ttyUSB-mod'
+    condition: selection_cmd and (selection_gsm_paths or selection_sms_paths)
+falsepositives:
+    - Legitimate GSM gateway administration involving manual device inspection.
+    - Telecom infrastructure management scripts.
+level: medium
